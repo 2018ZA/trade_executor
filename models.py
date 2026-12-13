@@ -41,6 +41,10 @@ class StrategyConf(Base):
     code = Column(String(32), unique=True, nullable=False)
     name = Column(String(128), nullable=False)
     is_active = Column(Boolean, nullable=False, default=True)
+    # Тип стратегии: 's1_score' (Стратегия 1, этот репозиторий) или другие сервисы
+    # в той же БД (например 'r1_panic_rebound'). trade_executor берёт только 's1_score'.
+    strategy_type = Column(String(32), nullable=False, default='s1_score', server_default='s1_score')
+    params = Column(JSON, nullable=True)  # параметры других стратегий (не используются здесь)
 
     # Strategy 1 parameters (all editable via DB)
     buy_score = Column(Float, nullable=False, default=8.0)          # OPEN when score > this
@@ -70,14 +74,14 @@ class Trade(Base):
 
     # Open
     open_kline_id = Column(BigInteger, nullable=False)
-    open_oscillator_id = Column(BigInteger, nullable=False)
+    open_oscillator_id = Column(BigInteger, nullable=True)  # NULL у стратегий без этого поля (R1)
     open_time = Column(DateTime, nullable=False)
     entry_price = Column(Float, nullable=False)
     quantity = Column(Float, nullable=False)
     size_usd = Column(Float, nullable=False)
-    stop_loss = Column(Float, nullable=False)
-    take_profit = Column(Float, nullable=False)
-    open_score = Column(Float, nullable=False)
+    stop_loss = Column(Float, nullable=True)  # NULL у стратегий без этого поля (R1)
+    take_profit = Column(Float, nullable=True)  # NULL у стратегий без этого поля (R1)
+    open_score = Column(Float, nullable=True)  # NULL у стратегий без этого поля (R1)
 
     # Close
     close_kline_id = Column(BigInteger, nullable=True)

@@ -12,6 +12,7 @@ DEFAULT_CONF = {
     'code': 's1_score_based',
     'name': 'Strategy 1: Score-based (LONG only)',
     'is_active': True,
+    'strategy_type': 's1_score',
     'buy_score': 8.0,
     'close_position': -6.0,
     'stop_loss_percent': 0.05,    # 5% below entry
