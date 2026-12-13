@@ -13,6 +13,9 @@ from strategy import process_bar
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s: %(message)s')
 logger = logging.getLogger(__name__)
 
+# В общей БД могут быть конфиги других стратегий (R1 и т.д.) — берём только свою.
+S1_STRATEGY_TYPE = 's1_score'
+
 
 def get_state(session, strategy_id, symbol):
     return session.execute(
@@ -75,7 +78,11 @@ def run_symbol(session, conf, symbol, from_latest=False):
 def main(from_latest=False):
     with db.get_session() as session:
         conf = session.execute(
-            select(StrategyConf).where(StrategyConf.is_active.is_(True)).limit(1)
+            select(StrategyConf)
+            .where(StrategyConf.is_active.is_(True))
+            .where(StrategyConf.strategy_type == S1_STRATEGY_TYPE)
+            .order_by(StrategyConf.id)
+            .limit(1)
         ).scalar_one_or_none()
         if conf is None:
             logger.error("No active strategy config found (run init_db.py)")
